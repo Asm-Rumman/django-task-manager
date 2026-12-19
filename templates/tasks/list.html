@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>My tasks</title></head>
+<body>
+  <h1>My tasks</h1>
+  <p>
+    <a href="?">All</a> |
+    <a href="?status=todo">To do</a> |
+    <a href="?status=done">Done</a> |
+    <form method="post" action="{% url 'logout' %}" style="display:inline">{% csrf_token %}<button>Log out</button></form>
+  </p>
+  <form method="post" action="{% url 'tasks:add' %}">
+    {% csrf_token %}
+    <input name="title" placeholder="New task" required>
+    <button>Add</button>
+  </form>
+  <ul>
+    {% for task in tasks %}
+      <li>
+        <form method="post" action="{% url 'tasks:toggle' task.pk %}" style="display:inline">{% csrf_token %}
+          <button>{% if task.status == 'done' %}&#9745;{% else %}&#9744;{% endif %}</button>
+        </form>
+        {% if task.status == 'done' %}<s>{{ task.title }}</s>{% else %}{{ task.title }}{% endif %}
+        <form method="post" action="{% url 'tasks:delete' task.pk %}" style="display:inline">{% csrf_token %}
+          <button>Delete</button>
+        </form>
+      </li>
+    {% empty %}
+      <li>No tasks yet.</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>
